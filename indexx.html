@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #eee; padding: 20px; }
+        
+        @media print {
+            .controls { display: none !important; }
+            body { background: white; padding: 0; }
+            .report-sheet { box-shadow: none; width: 100%; }
+            /* Results ke boxes print mein normal rakhe hain */
+            .res-input { border: 1px solid #ccc !important; background: transparent !important; }
+            /* Blue headers ko print mein dikhane ke liye -webkit-print-color-adjust */
+            .section-header, th { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+
+        .controls { text-align: center; margin-bottom: 20px; }
+        .hidden { display: none !important; }
+        
+        .report-sheet { background: #fff; width: 210mm; margin: auto; padding: 40px; box-shadow: 0 0 10px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+        
+        /* Watermark */
+        .report-sheet::before {
+            content: "ACL"; position: absolute; top: 40%; left: 25%; font-size: 250px;
+            color: rgba(0, 0, 0, 0.03); z-index: 0; pointer-events: none;
+        }
+
+        .content { position: relative; z-index: 1; }
+        .high { color: red !important; font-weight: bold; }
+        .low { color: blue !important; font-weight: bold; }
+        
+        .entry-input { border: 1px solid #ccc; border-radius: 4px; padding: 5px; width: 90%; }
+        .res-input { border: 1px solid #ccc; padding: 2px; width: 90%; }
+        
+        .barcode-img { width: 180px; height: 30px; vertical-align: middle; margin-left: 10px; }
+        .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px double #0056b3; padding-bottom: 15px; }
+        .patient-details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; background: #f9f9f9; padding: 15px; border: 1px solid #0056b3; }
+        
+        /* Blue Highlighted Styles */
+        .section-header { background-color: #0056b3; color: #fff; text-align: center; padding: 10px; margin: 20px 0; font-weight: bold; border: 1px solid #0056b3; }
+        th { background-color: #0056b3; color: #fff; padding: 10px; text-align: left; }
+        
+        table { width: 100%; border-collapse: collapse; border: 1px solid #0056b3; }
+        td { padding: 8px; border-bottom: 1px solid #ccc; }
+        .footer { margin-top: 40px; text-align: center; border-top: 2px solid #0056b3; padding-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="controls">
+    <button onclick="window.print()">Print Report</button>
+</div>
+
+<div class="report-sheet">
+    <div class="content">
+        <div id="myHeader" class="header">
+            <div><div style="font-size: 40px;">🔬</div><div style="font-weight: bold; font-size: 10px;">ACL - Al Shifa Lab</div></div>
+            <div style="text-align: center;"><h1>AL SHIFA LAB</h1><p>Computerized Diagnostic Center</p></div>
+            <div style="width: 80px;"></div>
+        </div>
+
+        <div class="patient-details">
+            <div><strong>Patient Name:</strong><br><input type="text" class="entry-input"></div>
+            <div>
+                <strong>Report ID:</strong><br>
+                <input type="text" class="entry-input" style="width: 40%;" placeholder="ASL-XXXX">
+                <svg class="barcode-img" viewBox="0 0 200 30" preserveAspectRatio="none">
+                    <rect x="0" y="0" width="10" height="30" fill="black" /><rect x="20" y="0" width="10" height="30" fill="black" />
+                    <rect x="45" y="0" width="5" height="30" fill="black" /><rect x="60" y="0" width="20" height="30" fill="black" />
+                    <rect x="100" y="0" width="10" height="30" fill="black" /><rect x="130" y="0" width="5" height="30" fill="black" />
+                    <rect x="150" y="0" width="20" height="30" fill="black" />
+                </svg>
+            </div>
+            <div><strong>Gender:</strong><br><input type="text" class="entry-input"></div>
+            <div><strong>Date:</strong><br><input type="text" class="entry-input" value="2026-06-21"></div>
+        </div>
+
+        <div class="section-header">CLINICAL PATHOLOGY - SEMEN ANALYSIS</div>
+        
+        <table>
+            <tr><th>Investigation</th><th>Result</th><th>Normal Range</th><th>Unit</th></tr>
+            <tr><td>Volume</td><td><input type="text" class="res-input" onblur="check(this)" data-min="1.5" data-max="5.0"></td><td>1.5 - 5.0</td><td>ml</td></tr>
+            <tr><td>Sample Collection</td><td colspan="3"><input type="text" class="res-input" value="Intercourse / Masturbation"></td></tr>
+            <tr><td>Color</td><td><input type="text" class="res-input"></td><td>Greyish White</td><td>-</td></tr>
+            <tr><td>pH Value</td><td><input type="text" class="res-input" onblur="check(this)" data-min="7.2" data-max="8.0"></td><td>7.2 - 8.0</td><td>-</td></tr>
+            <tr><td>Liquefaction Time</td><td><input type="text" class="res-input" onblur="check(this)" data-min="20" data-max="30"></td><td>20 - 30</td><td>min</td></tr>
+            <tr><td>Viscosity</td><td><input type="text" class="res-input"></td><td>Normal</td><td>-</td></tr>
+            <tr><td>Total Sperm Count</td><td><input type="text" class="res-input" onblur="check(this)" data-min="20" data-max="150"></td><td>20 - 150</td><td>mill/ml</td></tr>
+            <tr><td>Active Motile</td><td><input type="text" class="res-input" onblur="check(this)" data-min="40" data-max="100"></td><td>> 40</td><td>%</td></tr>
+            <tr><td>Sluggish Motile</td><td><input type="text" class="res-input" onblur="check(this)" data-min="10" data-max="20"></td><td>10 - 20</td><td>%</td></tr>
+            <tr><td>Non Motile</td><td><input type="text" class="res-input" onblur="check(this)" data-min="0" data-max="40"></td><td>< 40</td><td>%</td></tr>
+            <tr><td>Morphology (Normal)</td><td><input type="text" class="res-input" onblur="check(this)" data-min="70" data-max="100"></td><td>> 70</td><td>%</td></tr>
+            <tr><td>Pus Cells</td><td><input type="text" class="res-input" onblur="check(this)" data-min="0" data-max="4"></td><td>0 - 4</td><td>/hpf</td></tr>
+            <tr><td>RBCs</td><td><input type="text" class="res-input" onblur="check(this)" data-min="0" data-max="2"></td><td>0 - 2</td><td>/hpf</td></tr>
+        </table>
+
+        <div id="myFooter" class="footer">
+            <p>Near Bypass Eid Gah Road, Laar Janubi | Contact#: 0308-9432181</p>
+            <p style="color:red; font-weight:bold;">NOT VALID FOR COURT</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function check(el) {
+        let val = parseFloat(el.value);
+        let min = parseFloat(el.getAttribute('data-min'));
+        let max = parseFloat(el.getAttribute('data-max'));
+        if(!isNaN(val)) {
+            if(val < min) el.className = 'res-input low';
+            else if(val > max) el.className = 'res-input high';
+            else el.className = 'res-input';
+        }
+    }
+</script>
+</body>
+</html>
